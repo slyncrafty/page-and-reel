@@ -1,0 +1,115 @@
+<%- include('partials/header') -%>
+<div class="container">
+  <div class="row justify-content-center mt-5">
+    <div class="col-lg-8">
+      <!-- Blog Post Header -->
+      <div class="mb-4">
+        <h1 class="display-5 fw-bold"><%= post.title %></h1>
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <button class="btn btn-outline-primary" type="submit" form="likeForm">
+            <i class="fas fa-heart"></i>
+            <span class="ms-2"><%= post.likes %></span>
+          </button>
+          <% if (typeof user !== 'undefined' && user && String(post.user) === String(user._id)) { %>
+            <a href="/post/edit/<%= post._id %>" class="btn btn-outline-secondary">
+              <i class="fas fa-edit"></i>
+              <span class="ms-2">Edit</span>
+            </a>
+            <form id="deleteForm" action="/post/deletePost/<%= post.id %>?_method=DELETE" method="POST">
+              <button class="btn btn-outline-danger" type="submit">
+                <i class="fas fa-trash"></i>
+              </button>
+            </form>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Hidden Like Form -->
+      <form id="likeForm" action="/post/likePost/<%= post.id %>?_method=PUT" method="POST" style="display: none;"></form>
+
+      <!-- Blog Post Image -->
+      <div class="mb-4">
+        <% if (post.image) { %>
+          <img class="img-fluid rounded shadow-sm mx-auto d-block" src="<%= post.image%>" alt="<%= post.title %>" style="max-height: 500px; width: auto; object-fit: contain;" />
+        <% } else { %>
+          <div class="post-image-placeholder rounded shadow-sm mx-auto d-block d-flex align-items-center justify-content-center" style="max-height: 500px; width: 100%; min-height: 300px;">
+            <img src="/imgs/logo.png" alt="logo" style="width: 80px; height: 80px; opacity: 0.9;" />
+          </div>
+        <% } %>
+      </div>
+
+      <!-- Blog Post Content -->
+      <div class="mb-5">
+        <p class="lead fs-5"><%= post.caption %></p>
+      </div>
+
+      <!-- Comments Section -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="mb-0">Comments</h3>
+        </div>
+        <div class="card-body">
+          <!-- Add Comment Form -->
+          <form action="/comment/createComment/<%=post._id%>" method="POST" class="mb-4">
+            <div class="mb-3">
+              <label for="comment" class="form-label">Add a comment</label>
+              <textarea class="form-control" id="comment" name="comment" rows="3" placeholder="Share your thoughts..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Post Comment</button>
+          </form>
+
+          <!-- Comments List -->
+          <div class="comments-section">
+            <% if (comments.length > 0) { %>
+              <% for(var i=0; i<comments.length; i++) {%>
+                <% const c = comments[i]; %>
+                <% const isAuthed = typeof user !== 'undefined' && user && user._id; %>
+                <% const isCommentAuthor = isAuthed && String(c.user._id || c.user) === String(user._id); %>
+                <% const isPostAuthor    = isAuthed && String(post.user) === String(user._id); %>
+                <div class="comment-item border-bottom py-3">
+                  <div class="d-flex justify-content-between align-items-start">
+                    <div class="flex-grow-1">
+                      <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="fw-bold text-primary">@<%= c.user.userName%></span>
+                        <small class="text-muted">
+                          <i class="fas fa-heart text-danger"></i> <%= c.likes %>
+                        </small>
+                      </div>
+                      <p class="mb-2"><%= c.comment%></p>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                      <form action="/comment/likeComment/<%= c._id %>?_method=PUT" method="POST" class="m-0">
+                        <button class="btn btn-sm btn-outline-primary" type="submit">
+                          <i class="fas fa-heart"></i>
+                        </button>
+                      </form>
+                      <% if (isCommentAuthor || isPostAuthor) { %>
+                        <form action="/comment/deleteComment/<%= c._id %>?_method=DELETE" method="POST" class="m-0">
+                          <button class="btn btn-sm btn-outline-danger" type="submit">
+                            <i class="fas fa-trash"></i>
+                          </button>
+                        </form>
+                      <% } %>
+                    </div>
+                  </div>
+                </div>
+              <% } %>
+            <% } else { %>
+              <p class="text-muted text-center py-4">No comments yet. Be the first to share your thoughts!</p>
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <div class="mt-5 text-center">
+        <div class="d-flex flex-column flex-md-row gap-3 justify-content-center">
+          <a class="btn btn-primary" href="/profile">Return to Profile</a>
+          <a class="btn btn-outline-primary" href="/reviews">Return to reviews</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') -%>
